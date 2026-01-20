@@ -72,13 +72,6 @@
 			<scope>provided</scope>
 		</dependency>
 
-		<!-- Vault Starter -->
-		<dependency>
-			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-starter-vault-config</artifactId>
-			<version>5.0.0</version>
-		</dependency>
-
 		<!-- Firebase -->
 		<dependency>
 			<groupId>com.google.firebase</groupId>
