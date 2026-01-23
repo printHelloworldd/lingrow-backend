@@ -89,9 +89,9 @@ public class GeminiService {
 
         String contentText;
         if (!isUnlimited) {
-            contentText = "Generate a story in 100 words at level " + level + "+";
+            contentText = "Generate a 100 words story in " + language + "at level " + level + "+";
         } else {
-            contentText = "Generate a story at level " + level + "+";
+            contentText = "Generate a story in " + language + "at level " + level + "+";
         }
         if (!words.isEmpty()) {
             final String wordsString = String.join(", ", words);
