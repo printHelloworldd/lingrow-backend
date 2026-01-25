@@ -2,11 +2,10 @@ package com.print_hello_world.lingrow_backend.controller;
 
 import org.springframework.web.bind.annotation.RestController;
 
-import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
-import com.google.firebase.auth.FirebaseToken;
 import com.print_hello_world.lingrow_backend.entity.dto.RequestDto;
 import com.print_hello_world.lingrow_backend.entity.gemini.GeminiResponse;
+import com.print_hello_world.lingrow_backend.service.FirestoreService;
 import com.print_hello_world.lingrow_backend.service.GeminiService;
 
 import io.github.bucket4j.Bandwidth;
@@ -32,10 +31,12 @@ import org.springframework.web.bind.annotation.RequestHeader;
 public class GeminiRestController {
     private final Logger logger = LoggerFactory.getLogger(GeminiRestController.class);
     private final GeminiService geminiService;
+    private final FirestoreService firestoreService;
     private final Bucket bucket;
 
-    public GeminiRestController(GeminiService geminiService) {
+    public GeminiRestController(GeminiService geminiService, FirestoreService firestoreService) {
         this.geminiService = geminiService;
+        this.firestoreService = firestoreService;
         Bandwidth limit = Bandwidth.classic(20, Refill.greedy(20, Duration.ofMinutes(1)));
         this.bucket = Bucket.builder()
                 .addLimit(limit)
@@ -55,7 +56,7 @@ public class GeminiRestController {
                 }
 
                 final String token = authorization.substring(7); // length of "Bearer "
-                final String uid = getUIDFromToken(token);
+                final String uid = firestoreService.getUIDFromToken(token);
 
                 final GeminiResponse response = geminiService.generateText(entity.getLanguage(),
                         entity.getLanguageLvl(), entity.getWords(), entity.getAppUserId(), uid);
@@ -80,11 +81,5 @@ public class GeminiRestController {
         } else {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
-    }
-
-    String getUIDFromToken(String token) throws FirebaseAuthException {
-        FirebaseToken decodedToken = FirebaseAuth.getInstance().verifyIdToken(token, false);
-
-        return decodedToken.getUid();
     }
 }

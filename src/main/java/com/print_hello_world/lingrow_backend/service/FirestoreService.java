@@ -10,6 +10,9 @@ import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 import com.google.cloud.firestore.SetOptions;
 import com.google.cloud.firestore.WriteResult;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.auth.FirebaseToken;
 import com.print_hello_world.lingrow_backend.entity.firestore.User;
 
 @Service
@@ -37,5 +40,11 @@ public class FirestoreService {
                 SetOptions.merge());
 
         return writeResult.get();
+    }
+
+    public String getUIDFromToken(String token) throws FirebaseAuthException {
+        FirebaseToken decodedToken = FirebaseAuth.getInstance().verifyIdToken(token, false);
+
+        return decodedToken.getUid();
     }
 }
